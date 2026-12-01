@@ -2,214 +2,223 @@
 
 # 🎬 MovieMatch
 
-**Le bon film, au bon moment.**
+**The right movie, at the right moment.**
 
 ```text
 ╔════════════════════════════════════════════════════════════╗
-║  TICKET D'ENTRÉE · SÉANCE UNIQUE                           ║
+║  ADMIT ONE · SINGLE SCREENING                              ║
 ║  ──────────────────────────────────────────────────────    ║
-║  Film      : celui que vous n'arriviez pas à choisir       ║
-║  Salle     : localhost:3000                                ║
-║  Durée     : une phrase pour décrire, sept films au plus   ║
-║  Placement : libre · pop-corn non fourni                   ║
+║  Feature  : the one you just couldn't pick                 ║
+║  Screen   : localhost:3000                                 ║
+║  Runtime  : one sentence in, seven movies out (at most)    ║
+║  Seating  : unreserved · popcorn not included              ║
 ╚════════════════════════════════════════════════════════════╝
 ```
 
-[Bande-annonce](#bande-annonce) ·
-[Au programme](#au-programme) ·
-[En coulisses](#en-coulisses) ·
-[Lancer la projection](#lancer-la-projection) ·
-[Scènes coupées](#scenes-coupees)
+[Trailer](#trailer) ·
+[Now showing](#now-showing) ·
+[Behind the scenes](#behind-the-scenes) ·
+[Roll the film](#roll-the-film) ·
+[Deleted scenes](#deleted-scenes)
 
 </div>
 
 ---
 
-<a id="bande-annonce"></a>
+<a id="trailer"></a>
 
-## 🎞️ Bande-annonce
+## 🎞️ Trailer
 
-*Vendredi, 21 h 12. Le canapé est prêt, le plaid aussi. Quarante minutes plus tard, vous
-faites encore défiler des vignettes sans rien lancer.*
+*Friday, 9:12 pm. The couch is ready, so is the blanket. Forty minutes later you are still
+scrolling through thumbnails without pressing play.*
 
-MovieMatch règle ce problème par une conversation. Vous écrivez ce dont vous avez envie, en
-français et avec vos mots :
+MovieMatch fixes that with a conversation. You type what you feel like watching, in your own
+words:
 
 > « Un thriller après 2010 avec une note IMDb supérieure à 7.5. »
+> *(A thriller released after 2010 with an IMDb rating above 7.5.)*
+>
 > « Un film avec Christian Bale de moins de 2 heures. »
+> *(A Christian Bale movie under 2 hours.)*
+>
 > « Quelque chose dans le style d'Interstellar. »
+> *(Something in the style of Interstellar.)*
 
-Et vous obtenez **au plus sept films** qui respectent vraiment vos critères, avec l'affiche, le
-casting, les notes, les plateformes où les voir en France et la bande-annonce.
+And you get **at most seven movies** that really match your criteria, with the poster, cast,
+ratings, where to stream them in your country and the trailer.
 
-### La règle d'or : Claude écrit le scénario, TMDB vérifie les faits
+> [!NOTE]
+> The interface and movie data are in French (`TMDB_LANGUAGE=fr-FR`, `TMDB_REGION=FR`), since
+> the app targets a French-speaking audience. Both settings can be changed in `backend/.env`.
 
-Un LLM qui recommande des films de mémoire finit par inventer une durée, une note ou une
-année. Ici, **Claude ne choisit jamais un film**. Il se contente de traduire votre phrase en
-critères structurés (un `MovieSearchIntent` Pydantic). Le backend interroge ensuite TMDB et
-OMDb à travers le serveur MCP [`Grinv/tmdb-mcp`](https://github.com/Grinv/tmdb-mcp), puis
-**revérifie chaque contrainte obligatoire** sur la fiche réelle du film.
+### The golden rule: Claude writes the script, TMDB checks the facts
 
-S'il n'y a pas de correspondance exacte, MovieMatch le dit. Il ne bouche jamais les trous avec
-un film « à peu près ».
+An LLM that recommends movies from memory will eventually make up a runtime, a rating or a
+release year. Here, **Claude never picks a movie**. It only translates your sentence into
+structured criteria (a Pydantic `MovieSearchIntent`). The backend then queries TMDB and OMDb
+through the [`Grinv/tmdb-mcp`](https://github.com/Grinv/tmdb-mcp) MCP server, and
+**re-checks every required constraint** against the movie's actual data.
+
+When there is no exact match, MovieMatch says so. It never fills the gap with a movie that is
+"close enough".
 
 ---
 
-<a id="au-programme"></a>
+<a id="now-showing"></a>
 
-## 🍿 Au programme
+## 🍿 Now showing
 
-| | Fonctionnalité | En bref |
+| | Feature | In short |
 |---|---|---|
-| 💬 | **Recherche conversationnelle** | Genres, acteurs, réalisateurs, années, durée, notes IMDb/TMDB, plateformes, « dans le style de »… |
-| ✅ | **Zéro film inventé** | Contraintes obligatoires et simples préférences sont séparées, puis contrôlées une seconde fois. |
-| 📺 | **Où le voir** | Abonnement, gratuit, avec pub, location, achat (JustWatch via TMDB), plus la bande-annonce YouTube. |
-| ❤️ | **Favoris** | Jusqu'à 20 films, en session visiteur ou dans votre compte (PostgreSQL). |
-| 🧭 | **Recommandations qui vous ressemblent** | Vos dix derniers favoris font remonter les films proches, sans jamais contourner vos filtres ni un tri demandé. |
-| 🎲 | **Sélection de bienvenue** | Cinq films tirés au hasard à l'arrivée pour amorcer vos goûts. |
-| 🔐 | **Comptes** | Inscription, connexion, sessions sécurisées et fusion des favoris visiteurs. |
-| 🚫 | **Hors sujet poliment refusé** | « Écris-moi un poème » reçoit une réponse fixe, sans recherche de films. |
+| 💬 | **Conversational search** | Genres, actors, directors, years, runtime, IMDb/TMDB ratings, streaming services, "in the style of"… |
+| ✅ | **Zero made-up movies** | Hard constraints and soft preferences are kept apart, then checked a second time. |
+| 📺 | **Where to watch** | Subscription, free, with ads, rent, buy (JustWatch via TMDB), plus the YouTube trailer. |
+| ❤️ | **Favorites** | Up to 20 movies, in a guest session or in your account (PostgreSQL). |
+| 🧭 | **Recommendations that fit you** | Your ten latest favorites push similar movies up, without ever bypassing your filters or a requested sort order. |
+| 🎲 | **Welcome picks** | Five random movies on arrival to get your tastes started. |
+| 🔐 | **Accounts** | Sign-up, log-in, secure sessions and merging of guest favorites. |
+| 🚫 | **Off-topic, politely declined** | "Write me a poem" gets a fixed answer, with no movie search. |
 
 ---
 
-<a id="en-coulisses"></a>
+<a id="behind-the-scenes"></a>
 
-## 🎬 En coulisses
+## 🎬 Behind the scenes
 
 ```text
-Navigateur React (Vite)
+React browser app (Vite)
       │ POST /api/recommendations
       ▼
 FastAPI
-  ├── Claude ─────────── classification + extraction structurée des contraintes
-  ├── moteur déterministe : résolution des noms → IDs, filtrage, classement
-  ├── comptes, sessions, favoris ──► PostgreSQL
-  └── client MCP stdio ──► tmdb-mcp ──► TMDB + OMDb
+  ├── Claude ─────────── classification + structured constraint extraction
+  ├── deterministic engine: name → ID resolution, filtering, ranking
+  ├── accounts, sessions, favorites ──► PostgreSQL
+  └── stdio MCP client ──► tmdb-mcp ──► TMDB + OMDb
 ```
 
-Le MCP tourne comme **sous-processus `stdio` du backend**. Il démarre au premier appel qui en
-a besoin, se ferme avec FastAPI et n'expose aucun serveur HTTP séparé.
+The MCP runs as a **`stdio` subprocess of the backend**. It starts on the first call that needs
+it, shuts down with FastAPI and exposes no separate HTTP server.
 
-### Le déroulé d'une séance (pipeline)
+### How a screening unfolds (pipeline)
 
-1. FastAPI refuse les messages vides ou plus longs que la limite configurée (200 caractères par défaut).
-2. Le backend récupère une fois les genres TMDB avec `get_movie_genres`. Claude reçoit ces noms
-   exacts dans son prompt **et** comme valeurs autorisées de son schéma, ce qui rend un genre
-   inventé impossible. Classification et extraction se font dans **un seul appel**.
-3. Une demande hors sujet reçoit la réponse fixe, sans appel au catalogue.
-4. Genres, personnes, mots-clés, sociétés et plateformes sont résolus en identifiants TMDB.
-5. `discover_movies`, `search_movies` ou les outils de similarité produisent les candidats.
-6. Pour une contrainte IMDb, `get_movies(include_ratings=true)` enrichit les candidats via OMDb,
-   puis le backend applique lui-même le filtre. `min_rating` de TMDB n'est **jamais** utilisé à
-   la place d'une note IMDb.
-7. `get_movie` et `get_movie_credits` donnent les détails, et chaque contrainte vérifiable est
-   recontrôlée.
-8. Avec des favoris et sans tri explicite, `get_similar` fait remonter les candidats proches. Il
-   n'ajoute aucun film et ne remplace aucun filtre.
-9. Au plus sept films conformes sont renvoyés, sans résultat approximatif.
+1. FastAPI rejects empty messages and messages over the configured limit (200 characters by default).
+2. The backend fetches the TMDB genres once with `get_movie_genres`. Claude receives these exact
+   names in its prompt **and** as the allowed values of its schema, so an invented genre is
+   impossible. Classification and extraction happen in **a single call**.
+3. An off-topic request gets the fixed answer, without touching the catalog.
+4. Genres, people, keywords, companies and streaming services are resolved to TMDB IDs.
+5. `discover_movies`, `search_movies` or the similarity tools produce the candidates.
+6. For an IMDb constraint, `get_movies(include_ratings=true)` enriches candidates via OMDb, then
+   the backend applies the filter itself. TMDB's `min_rating` is **never** used in place of an
+   IMDb rating.
+7. `get_movie` and `get_movie_credits` provide the details, and every checkable constraint is
+   checked again.
+8. With favorites and no explicit sort order, `get_similar` pushes close candidates up. It adds
+   no movie and replaces no filter.
+9. At most seven matching movies are returned, never an approximate result.
 
-### Le casting technique
+### The technical cast
 
-| Rôle | Technologie |
+| Role | Technology |
 |---|---|
 | Interface | React 19, Vite, oxlint |
 | API | FastAPI, Pydantic, Python 3.13 |
-| Compréhension du langage | Claude (SDK `anthropic`, sorties structurées) |
-| Données films | TMDB + OMDb via `tmdb-mcp@0.11.0` (Node 22) |
-| Persistance | PostgreSQL 17, psycopg, mots de passe Argon2 |
-| Livraison | Docker Compose, GitHub Actions, images GHCR |
+| Language understanding | Claude (`anthropic` SDK, structured outputs) |
+| Movie data | TMDB + OMDb via `tmdb-mcp@0.11.0` (Node 22) |
+| Persistence | PostgreSQL 17, psycopg, Argon2 password hashing |
+| Delivery | Docker Compose, GitHub Actions, GHCR images |
 
 ---
 
-<a id="lancer-la-projection"></a>
+<a id="roll-the-film"></a>
 
-## ▶️ Lancer la projection
+## ▶️ Roll the film
 
-### Avant la séance
+### Before the show
 
-- Python 3.13, Node.js 22 (le MCP demande au minimum Node 20.11) et npm ;
-- Docker Desktop (PostgreSQL et Compose) ;
-- une clé **Anthropic** ;
-- un token **TMDB v4** « API Read Access Token » ;
-- une clé **OMDb** pour les notes IMDb, Rotten Tomatoes et Metacritic.
+- Python 3.13, Node.js 22 (the MCP needs at least Node 20.11) and npm;
+- Docker Desktop (PostgreSQL and Compose);
+- an **Anthropic** API key;
+- a **TMDB v4** "API Read Access Token";
+- an **OMDb** key for IMDb, Rotten Tomatoes and Metacritic ratings.
 
-Copiez le fichier d'exemple, puis renseignez au moins les clés et `DB_PASSWORD` :
+Copy the example file, then fill in at least the keys and `DB_PASSWORD`:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
 ```
 
 > [!IMPORTANT]
-> Aucun secret ne part vers le frontend ni dans Git. Si `backend/.env` existe déjà, ajoutez
-> seulement les variables manquantes sans écraser vos clés.
+> No secret is ever sent to the frontend or committed to Git. If `backend/.env` already exists,
+> only add the missing variables without overwriting your keys.
 
 <details>
-<summary><strong>📋 Toutes les variables d'environnement</strong></summary>
+<summary><strong>📋 All environment variables</strong></summary>
 
 | Variable | Description |
 |---|---|
-| `ANTHROPIC_API_KEY` | Clé privée de l'API Anthropic. |
-| `ANTHROPIC_MODEL` | Modèle Claude utilisé pour l'extraction structurée (`claude-sonnet-5` par défaut). |
-| `ANTHROPIC_TIMEOUT_SECONDS` | Délai maximal d'un appel Claude. |
-| `ANTHROPIC_MAX_RETRIES` | Nombre de nouvelles tentatives gérées par le SDK. |
-| `TMDB_API_TOKEN` | Token de lecture v4 TMDB, obligatoire pour les données de films. |
-| `OMDB_API_KEY` | Clé OMDb, nécessaire pour filtrer ou afficher les notes IMDb. |
-| `TMDB_LANGUAGE` | Langue des titres, synopsis et genres, par défaut `fr-FR`. |
-| `TMDB_REGION` | Région des certifications et plateformes, par défaut `FR`. |
-| `TMDB_MCP_COMMAND` | Commande du MCP : `npx` en local, `tmdb-mcp` dans Docker. |
-| `TMDB_MCP_ARGS` | Tableau JSON des arguments, par défaut `["-y","tmdb-mcp@0.11.0"]`. |
-| `MCP_CALL_TIMEOUT_SECONDS` | Délai maximal d'un appel de tool MCP. |
-| `MAX_USER_MESSAGE_LENGTH` | Limite validée par FastAPI et affichée par React, par défaut `200`. |
-| `MAX_RECOMMENDATIONS` | Nombre maximal de films, sept par défaut et au maximum. |
-| `MOVIE_CANDIDATE_LIMIT` | Nombre maximal de candidats TMDB examinés, vingt au maximum. |
-| `DEFAULT_MIN_VOTES` | Nombre minimal de votes TMDB pour une demande « bien notée ». |
-| `CORS_ORIGINS` | Origines frontend autorisées, séparées par des virgules. |
-| `AUTH_COOKIE_SECURE` | `false` en HTTP local, `true` derrière HTTPS. |
-| `AUTH_SESSION_HOURS` | Durée d'une session de connexion, par défaut `24`. |
-| `DB_HOST` | `127.0.0.1` pour un backend sur le PC ; Compose impose `db` dans Docker. |
-| `DB_PORT` | Port PostgreSQL, par défaut `5432`. |
-| `DB_NAME` | Nom de la base, par défaut `moviematch`. |
-| `DB_USER` | Compte PostgreSQL technique, par défaut `moviematch_app`. |
-| `DB_PASSWORD` | Mot de passe PostgreSQL **obligatoire**, à garder secret. |
-| `DB_CONNECT_TIMEOUT_SECONDS` | Délai de connexion PostgreSQL, par défaut `5`. |
-| `GHCR_REPOSITORY` | Dépôt des images, par défaut `samikarboubi/tp-agile`. |
-| `IMAGE_TAG` | Tag commun des images GHCR, idéalement le SHA court d'un push validé. |
+| `ANTHROPIC_API_KEY` | Private Anthropic API key. |
+| `ANTHROPIC_MODEL` | Claude model used for structured extraction (`claude-sonnet-5` by default). |
+| `ANTHROPIC_TIMEOUT_SECONDS` | Maximum duration of a Claude call. |
+| `ANTHROPIC_MAX_RETRIES` | Number of retries handled by the SDK. |
+| `TMDB_API_TOKEN` | TMDB v4 read token, required for movie data. |
+| `OMDB_API_KEY` | OMDb key, needed to filter on or display IMDb ratings. |
+| `TMDB_LANGUAGE` | Language of titles, synopses and genres, `fr-FR` by default. |
+| `TMDB_REGION` | Region for certifications and streaming services, `FR` by default. |
+| `TMDB_MCP_COMMAND` | MCP command: `npx` locally, `tmdb-mcp` in Docker. |
+| `TMDB_MCP_ARGS` | JSON array of arguments, `["-y","tmdb-mcp@0.11.0"]` by default. |
+| `MCP_CALL_TIMEOUT_SECONDS` | Maximum duration of an MCP tool call. |
+| `MAX_USER_MESSAGE_LENGTH` | Limit enforced by FastAPI and shown by React, `200` by default. |
+| `MAX_RECOMMENDATIONS` | Maximum number of movies, seven by default and at most. |
+| `MOVIE_CANDIDATE_LIMIT` | Maximum number of TMDB candidates examined, twenty at most. |
+| `DEFAULT_MIN_VOTES` | Minimum number of TMDB votes for a "well-rated" request. |
+| `CORS_ORIGINS` | Allowed frontend origins, comma-separated. |
+| `AUTH_COOKIE_SECURE` | `false` over local HTTP, `true` behind HTTPS. |
+| `AUTH_SESSION_HOURS` | Lifetime of a log-in session, `24` by default. |
+| `DB_HOST` | `127.0.0.1` for a backend on your PC; Compose forces `db` inside Docker. |
+| `DB_PORT` | PostgreSQL port, `5432` by default. |
+| `DB_NAME` | Database name, `moviematch` by default. |
+| `DB_USER` | Technical PostgreSQL login, `moviematch_app` by default. |
+| `DB_PASSWORD` | **Required** PostgreSQL password, keep it secret. |
+| `DB_CONNECT_TIMEOUT_SECONDS` | PostgreSQL connection timeout, `5` by default. |
+| `GHCR_REPOSITORY` | Image repository, `samikarboubi/tp-agile` by default. |
+| `IMAGE_TAG` | Shared GHCR image tag, ideally the short SHA of a validated push. |
 
 </details>
 
-### Option A : la séance express avec Docker Compose
+### Option A: the express screening with Docker Compose
 
 ```powershell
 docker compose --env-file backend/.env up --build -d
 ```
 
-| Quoi | Où |
+| What | Where |
 |---|---|
-| L'application | <http://localhost:3000> |
-| L'API et sa doc Swagger | <http://localhost:8000/docs> |
+| The app | <http://localhost:3000> |
+| The API and its Swagger docs | <http://localhost:8000/docs> |
 
-Le conteneur backend embarque Node 22 et le paquet MCP épinglé. PostgreSQL et ses tables
-démarrent automatiquement, et les données restent dans un volume nommé.
+The backend container ships Node 22 and the pinned MCP package. PostgreSQL and its tables start
+automatically, and the data lives in a named volume.
 
-Pour regarder la base dans le navigateur avec Adminer :
+To browse the database with Adminer:
 
 ```powershell
 docker compose --env-file backend/.env --profile tools up -d adminer
 ```
 
-Ouvrez <http://localhost:8080>, choisissez PostgreSQL, le serveur `db`, puis `DB_USER`,
-`DB_PASSWORD` et `DB_NAME`.
+Open <http://localhost:8080>, choose PostgreSQL, server `db`, then `DB_USER`, `DB_PASSWORD` and
+`DB_NAME`.
 
-Pour utiliser les images déjà publiées sur GHCR sans rien compiler :
+To use the images already published on GHCR without building anything:
 
 ```powershell
 docker compose --env-file backend/.env -f docker-compose.ghcr.yml pull
 docker compose --env-file backend/.env -f docker-compose.ghcr.yml up -d
 ```
 
-### Option B : la version réalisateur (développement local)
+### Option B: the director's cut (local development)
 
-**Terminal 1 : base de données et backend**
+**Terminal 1: database and backend**
 
 ```powershell
 docker compose --env-file backend/.env up -d db
@@ -221,11 +230,11 @@ Set-Location backend
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-FastAPI lance lui-même le MCP avec `npx -y tmdb-mcp@0.11.0` au premier appel de
-recommandation, en lui transmettant `TMDB_API_TOKEN`, `OMDB_API_KEY`, `TMDB_LANGUAGE` et
-`TMDB_REGION`. Aucun troisième terminal n'est donc nécessaire.
+FastAPI starts the MCP itself with `npx -y tmdb-mcp@0.11.0` on the first recommendation call,
+passing it `TMDB_API_TOKEN`, `OMDB_API_KEY`, `TMDB_LANGUAGE` and `TMDB_REGION`. No third
+terminal is needed.
 
-**Terminal 2 : frontend**
+**Terminal 2: frontend**
 
 ```powershell
 Set-Location frontend
@@ -233,67 +242,65 @@ npm ci
 npm run dev
 ```
 
-Ouvrez <http://localhost:5173>. Vite transmet `/api` à <http://localhost:8000>.
+Open <http://localhost:5173>. Vite forwards `/api` to <http://localhost:8000>.
 
 <details>
-<summary>Vérifier séparément que le MCP démarre</summary>
+<summary>Check on its own that the MCP starts</summary>
 
-Depuis un terminal où `TMDB_API_TOKEN` est défini :
+From a terminal where `TMDB_API_TOKEN` is set:
 
 ```powershell
 npx -y tmdb-mcp@0.11.0
 ```
 
-Le processus attend des messages JSON-RPC sur son entrée standard. Qu'il n'affiche rien est
-normal. Arrêtez-le avec `Ctrl+C`.
+The process waits for JSON-RPC messages on its standard input. It printing nothing is normal.
+Stop it with `Ctrl+C`.
 
 </details>
 
 ---
 
-## 🗣️ Essayez ces répliques
+## 🗣️ Try these lines
 
-| Vous dites… | MovieMatch comprend… |
+| You say… | MovieMatch understands… |
 |---|---|
-| « Un thriller après 2010, IMDb > 7.5 » | genre `Thriller`, année ≥ 2011, note IMDb strictement supérieure à 7.5 (vérifiée via OMDb) |
-| « Un film avec Christian Bale de moins de 2 heures » | acteur obligatoire, durée < 120 min |
-| « Dans le style d'Interstellar » | films recommandés ou similaires à *Interstellar* |
-| « Une comédie sans horreur, de préférence récente » | `Comédie` obligatoire, `Horreur` exclue, récence en simple préférence |
-| « Quelle est la capitale du Pérou ? » | hors sujet : réponse fixe, aucune recherche |
+| « Un thriller après 2010, IMDb > 7.5 » *(a thriller after 2010, IMDb > 7.5)* | genre `Thriller`, year ≥ 2011, IMDb rating strictly above 7.5 (checked via OMDb) |
+| « Un film avec Christian Bale de moins de 2 heures » *(a Christian Bale movie under 2 hours)* | required actor, runtime < 120 min |
+| « Dans le style d'Interstellar » *(in the style of Interstellar)* | movies recommended for or similar to *Interstellar* |
+| « Une comédie sans horreur, de préférence récente » *(a comedy without horror, preferably recent)* | `Comédie` required, `Horreur` excluded, recency as a soft preference |
+| « Quelle est la capitale du Pérou ? » *(what is the capital of Peru?)* | off-topic: fixed answer, no search |
 
 ---
 
-## ❤️ Favoris, comptes et sélection de bienvenue
+## ❤️ Favorites, accounts and welcome picks
 
-**En visiteur**, le bouton cœur garde seulement les identifiants TMDB dans le
-`sessionStorage` de l'onglet (20 films au plus). L'onglet « Favoris » reconstruit les fiches
-via `POST /api/movies/lookup` (`{"ids":[603,27205]}`). Si une fiche est momentanément
-indisponible, les autres s'affichent quand même et un bouton « Réessayer » apparaît.
+**As a guest**, the heart button only keeps TMDB IDs in the tab's `sessionStorage` (20 movies at
+most). The Favorites tab rebuilds the cards through `POST /api/movies/lookup`
+(`{"ids":[603,27205]}`). If one card is temporarily unavailable, the others still show up and a
+Retry button appears.
 
-**Avec un compte**, « Mon compte » permet de s'inscrire avec un nom d'utilisateur unique, de se
-connecter et de se déconnecter. Les conditions du mot de passe sont affichées et vérifiées
-pendant la saisie. L'inscription et la connexion **importent les favoris visiteurs** sans
-doublon. Si le compte atteint 20 favoris, le reste demeure dans la session visiteur et un
-message l'indique. Une authentification refusée ne transfère rien. Comptes, sessions et favoris
-sont stockés **dans PostgreSQL** et survivent au redémarrage du backend.
+**With an account**, the account panel lets you sign up with a unique username, log in and log
+out. Password rules are shown and checked as you type. Sign-up and log-in **import guest
+favorites** without duplicates. If the account reaches 20 favorites, the rest stay in the guest
+session and a message says so. A rejected log-in transfers nothing. Accounts, sessions and
+favorites are stored **in PostgreSQL** and survive a backend restart.
 
-**La personnalisation** ne sert qu'à départager : le backend utilise vos dix derniers favoris
-pour faire remonter les films proches parmi ceux qui respectent déjà la recherche. Si vous
-demandez un ordre précis (« les plus récents », « les mieux notés sur IMDb »), cet ordre est
-respecté tel quel.
+**Personalization** only breaks ties: the backend uses your ten latest favorites to push similar
+movies up among those that already match the search. If you ask for a specific order ("newest
+first", "best IMDb rating"), that order is kept as is.
 
-**La sélection de bienvenue** s'affiche à la première ouverture de l'onglet : cinq films tirés
-au hasard parmi les cinq premières pages de films populaires (`discover_movies`,
-`include_adult=false`, seuil de votes conservé). Vous pouvez la passer à tout moment, même si
-le catalogue est indisponible. `moviematch:welcome-dismissed` dans `sessionStorage` évite de la
-réafficher pendant la session.
+**Welcome picks** show up the first time the tab opens: five movies drawn at random from the
+first five pages of popular movies (`discover_movies`, `include_adult=false`, vote threshold
+kept). You can skip it at any time, even if the catalog is unavailable.
+`moviematch:welcome-dismissed` in `sessionStorage` keeps it from showing again during the
+session.
 
-📚 Pour aller plus loin : [architecture et sécurité de l'authentification](docs/authentication.md)
-· [guide PostgreSQL, Adminer et GHCR](docs/database.md).
+📚 Further reading: [authentication architecture and security](docs/authentication.md)
+· [PostgreSQL, Adminer and GHCR guide](docs/database.md).
 
 ---
 
-## 🧪 Contrôle qualité
+## 🧪 Quality control
 
 ```powershell
 .\backend\.venv\Scripts\Activate.ps1
@@ -306,55 +313,54 @@ npm run lint
 npm run build
 ```
 
-Les tests ne font **aucun appel réel** à Claude, TMDB, OMDb ou au MCP : tout est simulé. Ils
-couvrent notamment :
+Tests make **no real calls** to Claude, TMDB, OMDb or the MCP: everything is simulated. They
+cover in particular:
 
-- la validation des messages, le garde-fou hors sujet et la limite de sept films ;
-- le respect des contraintes obligatoires (durée, acteur, IMDb, mots-clés, genres du catalogue) ;
-- les favoris : priorité aux films similaires, tri explicite respecté, fiches partiellement indisponibles ;
-- les comptes : sessions, isolation des favoris, fusion à la connexion, fusions concurrentes en PostgreSQL ;
-- côté frontend : les règles du mot de passe et l'envoi des favoris visiteurs.
+- message validation, the off-topic guardrail and the seven-movie limit;
+- required constraints (runtime, actor, IMDb, keywords, catalog genres);
+- favorites: priority to similar movies, explicit sort order kept, partially unavailable cards;
+- accounts: sessions, favorites isolation, merging at log-in, concurrent merges in PostgreSQL;
+- on the frontend: password rules and sending guest favorites.
 
-Les tests PostgreSQL utilisent une base dédiée (`TEST_DB_*`). Ils tournent en CI et sont
-ignorés en local si `TEST_DB_PASSWORD` est absent. La CI GitHub Actions lance lint, tests et
-build sur chaque PR vers `main`, puis publie les images sur GHCR à chaque push sur `main`.
+PostgreSQL tests use a dedicated database (`TEST_DB_*`). They run in CI and are skipped locally
+when `TEST_DB_PASSWORD` is not set. GitHub Actions runs lint, tests and build on every PR to
+`main`, then publishes the images to GHCR on every push to `main`.
 
 ---
 
-<a id="scenes-coupees"></a>
+<a id="deleted-scenes"></a>
 
-## ✂️ Scènes coupées (limites de la V1)
+## ✂️ Deleted scenes (V1 limitations)
 
-Ce qui n'a pas survécu au montage, et qui fera peut-être une suite :
+What didn't make the final cut, and might come back in a sequel:
 
-- **Pas de streaming** : la réponse s'affiche une fois tous les résultats validés.
-- **Une seule page TMDB** : au plus vingt candidats examinés par recherche.
-- **« Similaire à… » + plateforme, société ou mot-clé obligatoire** : le recoupement se fait avec
-  la première page de découverte et peut manquer un film pourtant valide.
-- **Préférences** : conservées dans l'intention, mais le classement s'appuie surtout sur l'ordre
-  TMDB et les tris explicites. Elles ne deviennent jamais des exclusions silencieuses.
-- **IMDb** : une note absente exclut le film quand une contrainte IMDb est obligatoire. OMDb a
-  un quota et ne connaît pas tous les titres.
-- **Similarité** : `get_similar` peut être bruité. Le pipeline essaie d'abord
-  `get_movie_recommendations`.
-- **Comptes** : pas de récupération de mot de passe ni de vérification d'identité externe.
-- **Déploiement** : la configuration Docker vise les tests locaux. Un hébergement public
-  demande HTTPS (`AUTH_COOKIE_SECURE=true`), un compte PostgreSQL aux droits limités et une
-  stratégie de sauvegarde.
+- **No streaming**: the answer shows up once every result has been validated.
+- **A single TMDB page**: at most twenty candidates examined per search.
+- **"Similar to…" + a required service, company or keyword**: the cross-check uses the first
+  discovery page and can miss a movie that would have matched.
+- **Preferences**: kept in the intent, but ranking mostly relies on TMDB order and explicit
+  sorts. They never become silent exclusions.
+- **IMDb**: a missing rating excludes the movie when an IMDb constraint is required. OMDb has a
+  quota and doesn't know every title.
+- **Similarity**: `get_similar` can be noisy. The pipeline tries `get_movie_recommendations`
+  first.
+- **Accounts**: no password recovery and no external identity check.
+- **Deployment**: the Docker setup targets local testing. Public hosting needs HTTPS
+  (`AUTH_COOKIE_SECURE=true`), a least-privilege PostgreSQL login and a backup strategy.
 
 ---
 
 <div align="center">
 
-## 🎞️ Générique de fin
+## 🎞️ End credits
 
-Projet réalisé dans le cadre du module **Méthodes agiles** (ING2).
+Built for the **Agile Methods** course (ING2).
 
-Données films : [TMDB](https://www.themoviedb.org/) · Notes : [OMDb](https://www.omdbapi.com/) ·
-Disponibilités : JustWatch via TMDB · Pont MCP : [`Grinv/tmdb-mcp`](https://github.com/Grinv/tmdb-mcp)
+Movie data: [TMDB](https://www.themoviedb.org/) · Ratings: [OMDb](https://www.omdbapi.com/) ·
+Availability: JustWatch via TMDB · MCP bridge: [`Grinv/tmdb-mcp`](https://github.com/Grinv/tmdb-mcp)
 
-<sub>Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</sub>
+<sub>This product uses the TMDB API but is not endorsed or certified by TMDB.</sub>
 
-**Aucun film n'a été inventé pendant le tournage.** 🎬
+**No movies were made up during filming.** 🎬
 
 </div>

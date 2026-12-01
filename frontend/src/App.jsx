@@ -124,7 +124,7 @@ function MovieApp({ account }) {
   }, [view])
 
   useEffect(() => {
-    // Stop after an error until "Réessayer": otherwise a partial result would refetch forever.
+    // Stop after an error until the user clicks Retry: otherwise a partial result would refetch forever.
     if (view !== 'favorites' || !ready || favoritesError) return
     const missing = favoriteIds.filter((id) => !favoriteMovies[id])
     if (!missing.length) return

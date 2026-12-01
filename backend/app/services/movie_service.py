@@ -93,7 +93,7 @@ class MovieRecommendationService:
                     reverse=True,
                 )
 
-        # An explicit order requested by the user ("les plus récents", "mieux notés IMDb"…)
+        # An explicit order requested by the user ("newest first", "best IMDb rating"…)
         # wins over the favorites-based boost.
         if favorite_ids and intent.sort_preference.value == "relevance":
             similar_ids = await self._favorite_similar_ids(favorite_ids[-MAX_SIMILAR_FAVORITES:])

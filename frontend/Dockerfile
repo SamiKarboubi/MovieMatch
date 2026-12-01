@@ -1,4 +1,4 @@
-# --- Etape 1 : build ---
+# --- Stage 1: build ---
 FROM node:22-alpine AS build
 
 WORKDIR /app
@@ -9,7 +9,7 @@ RUN npm ci
 COPY . .
 RUN npm test && npm run lint && npm run build
 
-# --- Etape 2 : serveur nginx pour servir les fichiers statiques ---
+# --- Stage 2: nginx server for the static files ---
 FROM nginx:alpine
 
 COPY --from=build /app/dist /usr/share/nginx/html
