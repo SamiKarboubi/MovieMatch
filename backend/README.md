@@ -1,13 +1,14 @@
-# Backend FastAPI
+# FastAPI backend
 
-Consultez le [README principal](../README.md) pour les variables d'environnement, le MCP et le lancement complet de l'application.
-Le [guide PostgreSQL](../docs/database.md) détaille la configuration, Adminer et les images GHCR.
+See the [main README](../README.md) for environment variables, the MCP and running the whole
+application. The [PostgreSQL guide](../docs/database.md) covers configuration, Adminer and the
+GHCR images.
 
-Depuis la racine du projet :
+From the project root:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
-# Renseigner les clés et DB_PASSWORD avant les commandes suivantes.
+# Fill in the keys and DB_PASSWORD before running the next commands.
 docker compose --env-file backend/.env up -d db
 python -m venv backend/.venv
 .\backend\.venv\Scripts\Activate.ps1
@@ -16,11 +17,14 @@ cd backend
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Renseignez les clés dans `backend/.env` avant une recherche réelle. L'API expose `/health`, `/docs`, `/api/config` et `/api/recommendations`. Le serveur `tmdb-mcp` est lancé automatiquement comme sous-processus au premier appel qui en a besoin.
-Ne remplacez pas un `.env` existant ; ajoutez les variables manquantes. Le backend crée les
-tables PostgreSQL au démarrage et refuse de démarrer sans `DB_PASSWORD` ou sans accès à la base.
+Fill in the keys in `backend/.env` before running a real search. The API exposes `/health`,
+`/docs`, `/api/config` and `/api/recommendations`. The `tmdb-mcp` server is started
+automatically as a subprocess on the first call that needs it.
 
-Pour les tests :
+Do not overwrite an existing `.env`; add the missing variables instead. The backend creates the
+PostgreSQL tables at startup and refuses to start without `DB_PASSWORD` or database access.
+
+To run the tests:
 
 ```powershell
 python -m pytest
