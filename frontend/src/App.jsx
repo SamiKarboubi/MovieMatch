@@ -124,28 +124,33 @@ function MovieApp({ account }) {
   }, [view])
 
   useEffect(() => {
-    if (view !== 'favorites' || !ready) return
+    // Stop after an error until "Réessayer": otherwise a partial result would refetch forever.
+    if (view !== 'favorites' || !ready || favoritesError) return
     const missing = favoriteIds.filter((id) => !favoriteMovies[id])
     if (!missing.length) return
     const controller = new AbortController()
     api('/movies/lookup', { method: 'POST', body: { ids: missing }, signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return
-        if (!Array.isArray(data.movies) || data.movies.length !== missing.length
-          || missing.some((id) => !data.movies.some((movie) => movie.id === id))) {
-          throw new Error('Certaines fiches de films sont indisponibles.')
+        const found = Array.isArray(data.movies)
+          ? data.movies.filter((movie) => missing.includes(movie.id)) : []
+        // Show every card that could be loaded, even if a few are unavailable.
+        if (found.length) {
+          setFavoriteMovies((current) => ({
+            ...current,
+            ...Object.fromEntries(found.map((movie) => [movie.id, movie])),
+          }))
         }
-        setFavoriteMovies((current) => ({
-          ...current,
-          ...Object.fromEntries(data.movies.map((movie) => [movie.id, movie])),
-        }))
-        setFavoritesError('')
+        const unavailable = missing.length - found.length
+        setFavoritesError(unavailable
+          ? `${unavailable} fiche${unavailable > 1 ? 's' : ''} de film indisponible${unavailable > 1 ? 's' : ''} pour le moment.`
+          : '')
       })
       .catch((requestError) => {
         if (!controller.signal.aborted) setFavoritesError(requestError.message || 'Impossible de charger les favoris.')
       })
     return () => controller.abort()
-  }, [view, favoriteIds, favoriteMovies, favoritesRetry, ready])
+  }, [view, favoriteIds, favoriteMovies, favoritesRetry, favoritesError, ready])
 
   function showFavorites() {
     setFavoritesError('')

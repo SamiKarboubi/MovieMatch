@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 
 from app.core.config import Settings
-from app.schemas.intents import IntRange, MovieConstraints, MovieSearchIntent
+from app.schemas.intents import IntRange, MovieConstraints, MovieSearchIntent, SortPreference
 from app.services.movie_service import MovieRecommendationService
 from app.services.errors import MCPServiceError
 
@@ -342,3 +342,43 @@ async def test_similarity_considers_ten_most_recent_favorites() -> None:
         range(2, 12)
     )
     assert response.movies[0].id == 7
+
+
+@pytest.mark.asyncio
+async def test_lookup_movies_skips_one_unavailable_card() -> None:
+    class PartialMCP(FakeMCP):
+        async def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            if name == "get_movie" and arguments["id"] == 2:
+                raise MCPServiceError("missing")
+            return await super().call_tool(name, arguments)
+
+    movies = await MovieRecommendationService(Settings(), PartialMCP()).lookup_movies([1, 2, 3])
+
+    assert [movie.id for movie in movies] == [1, 3]
+
+
+@pytest.mark.asyncio
+async def test_lookup_movies_reports_a_fully_unavailable_catalog() -> None:
+    class DownMCP(FakeMCP):
+        async def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            raise MCPServiceError("down")
+
+    with pytest.raises(MCPServiceError):
+        await MovieRecommendationService(Settings(), DownMCP()).lookup_movies([1, 2])
+
+
+@pytest.mark.asyncio
+async def test_explicit_sort_is_not_overridden_by_favorites() -> None:
+    class SimilarMCP(FakeMCP):
+        async def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            if name == "get_similar":
+                self.calls.append((name, arguments))
+                return {"results": [{"id": 7}]}
+            return await super().call_tool(name, arguments)
+
+    mcp = SimilarMCP()
+    newest = intent().model_copy(update={"sort_preference": SortPreference.newest})
+    response = await MovieRecommendationService(Settings(), mcp).recommend(newest, favorite_ids=[50])
+
+    assert [movie.id for movie in response.movies] == list(range(1, 8))
+    assert not any(name == "get_similar" for name, _ in mcp.calls)

@@ -93,7 +93,9 @@ class MovieRecommendationService:
                     reverse=True,
                 )
 
-        if favorite_ids:
+        # An explicit order requested by the user ("les plus récents", "mieux notés IMDb"…)
+        # wins over the favorites-based boost.
+        if favorite_ids and intent.sort_preference.value == "relevance":
             similar_ids = await self._favorite_similar_ids(favorite_ids[-MAX_SIMILAR_FAVORITES:])
             candidates.sort(key=lambda item: item["id"] in similar_ids, reverse=True)
 
@@ -136,10 +138,18 @@ class MovieRecommendationService:
         return similar_ids
 
     async def lookup_movies(self, ids: list[int]) -> list[MovieResult]:
+        # One unavailable card must not hide the whole favorites list.
         movies: list[MovieResult] = []
+        last_error: MCPServiceError | None = None
         for movie_id in ids:
-            movie, _ = await self._load_movie(movie_id)
+            try:
+                movie, _ = await self._load_movie(movie_id)
+            except MCPServiceError as exc:
+                last_error = exc
+                continue
             movies.append(movie)
+        if ids and not movies and last_error is not None:
+            raise last_error
         await self._enrich_movies(movies, self._settings.tmdb_region)
         return movies
 
@@ -317,12 +327,12 @@ class MovieRecommendationService:
         recommended = await self._mcp.call_tool(
             "get_movie_recommendations", {"id": movie_id, "page": 1}
         )
-        results = list(recommended.get("results", []))
+        results = _result_dicts(recommended)
         if len(results) < self._settings.movie_candidate_limit:
             similar = await self._mcp.call_tool(
                 "get_similar", {"media_type": "movie", "id": movie_id, "page": 1}
             )
-            results.extend(similar.get("results", []))
+            results.extend(_result_dicts(similar))
         return results
 
     async def _find_title_candidates(self, titles: list[str]) -> list[dict[str, Any]]:
@@ -513,6 +523,11 @@ def _trailer_url(payload: dict[str, Any]) -> str | None:
     ]
     trailers.sort(key=lambda item: item.get("official") is True, reverse=True)
     return _trusted_url(trailers[0]["url"], "www.youtube.com") if trailers else None
+
+
+def _result_dicts(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    results = payload.get("results")
+    return [item for item in results if isinstance(item, dict)] if isinstance(results, list) else []
 
 
 def _deduplicate(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
